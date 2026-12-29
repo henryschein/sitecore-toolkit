@@ -1,5 +1,5 @@
 // tab-sections.js
-// Shows the field sections as tabs. sku-listing-tabs.js relies on this markup:
+// Shows the field sections as tabs. ../hide-tabs.js relies on this markup:
 // #scEditorTabs, li.scEditorTab[data-id] and the li.scEditorTabEmpty before it.
 (() => {
     const { editorFeature, el, callPage } = SitecoreToolkit;

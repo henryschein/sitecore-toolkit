@@ -28,11 +28,15 @@
       ],
       "js": [
         "shared/features.js",
-        "features/sku-listing-tabs.js"
+        "shared/log.js",
+        "features/hide-tabs.js"
       ],
       "all_frames": true,
       "match_about_blank": true,
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "css": [
+        "features/hide-tabs.css"
+      ]
     },
     {
       "matches": [
@@ -55,6 +59,7 @@
       ],
       "js": [
         "shared/features.js",
+        "shared/log.js",
         "shared/sites.js",
         "features/author/core.js",
         "features/author/tab-sections.js",
@@ -80,6 +85,7 @@
       ],
       "js": [
         "shared/features.js",
+        "shared/log.js",
         "features/device-editor.js"
       ],
       "run_at": "document_idle"

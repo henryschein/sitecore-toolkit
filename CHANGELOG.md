@@ -5,6 +5,19 @@ release notes.
 
 ## [Unreleased]
 
+### Added
+- The toolkit keeps a log of its own errors. If something goes wrong, click
+  **Download log** in the popup and send the file.
+
+### Fixed
+- Sitecore tabs left open while the toolkit updates no longer keep reporting
+  "Extension context invalidated". Refresh them to use the toolkit again.
+
+### Changed
+- "Hide extra SKU Listing tabs" is now "Hide extra tabs" and works on every
+  item. A line under the tabs says how many are hidden, warns if any have
+  errors, and shows or hides them with one click.
+
 ## [1.4.0] - 2026-12-29
 
 ### Added

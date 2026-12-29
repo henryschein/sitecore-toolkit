@@ -8,7 +8,7 @@
     function onChange() {
         const page = document.getElementById('LastPage');
         const visible = Boolean(page?.getClientRects().length);
-        if (visible && !wasVisible) {
+        if (visible && !wasVisible && SitecoreToolkit.isConnected()) {
             const text = selector => page.querySelector(selector)?.textContent.trim();
             chrome.runtime.sendMessage({
                 type: 'publishFinished',

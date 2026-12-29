@@ -52,16 +52,41 @@
     function run() {
         timer = null;
         if (steppedAside) return;
+        if (!toolkit.isConnected()) {
+            stop();
+            return;
+        }
 
         if (authorToolboxIsOn()) {
             steppedAside = true;
-            console.info('[Sitecore Toolkit] Sitecore Author Toolbox is on, so its features are left to it.');
+            if (isContentEditor()) toolkit.log('info', 'toolkit', 'Paused because Sitecore Author Toolbox is on');
             features.filter(f => f.enabled).forEach(f => attempt(f, () => f.remove()));
             return;
         }
 
         const item = getItem();
+        noteItem(item);
         features.filter(f => f.enabled).forEach(f => attempt(f, () => f.apply(item)));
+    }
+
+    // The toolkit was updated or reloaded while this tab was open. Undo
+    // everything, so Sitecore works as usual until the tab is refreshed.
+    function stop() {
+        observer.disconnect();
+        steppedAside = true;
+        features.filter(f => f.enabled).forEach(f => {
+            f.enabled = false;
+            attempt(f, () => f.remove());
+        });
+    }
+
+    // Tells the log which item is open
+    function noteItem(item) {
+        if (!item || !isContentEditor()) return;
+        const text = `${item.path || item.id} (${item.language}, version ${item.version || '?'})`;
+        if (text === toolkit.openItem) return;
+        toolkit.openItem = text;
+        toolkit.log('info', 'item', `Opened ${text}, ${item.id}, template ${item.template || 'unknown'}`);
     }
 
     // One broken feature must not stop the others
@@ -69,7 +94,7 @@
         try {
             action();
         } catch (error) {
-            console.warn(`[Sitecore Toolkit] ${feature.key}:`, error);
+            toolkit.log('error', feature.key, '', error);
         }
     }
 
@@ -89,13 +114,16 @@
     }
 
     // "value" also covers Sitecore switching item or language in hidden fields
-    new MutationObserver(schedule).observe(document.documentElement, {
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.documentElement, {
         childList: true, subtree: true, attributes: true, attributeFilter: ['value', 'class']
     });
 
     // Lets the popup warn about Author Toolbox
     if (isContentEditor()) {
-        setTimeout(() => chrome.storage.local.set({ authorToolboxIsOn: authorToolboxIsOn() }), 3000);
+        setTimeout(() => {
+            if (toolkit.isConnected()) chrome.storage.local.set({ authorToolboxIsOn: authorToolboxIsOn() });
+        }, 3000);
     }
 
     /* ---------- Helpers ---------- */
@@ -127,6 +155,9 @@
     const callPage = (action, args = {}) => document.dispatchEvent(
         new CustomEvent('sct-call', { detail: JSON.stringify({ action, ...args }) })
     );
+
+    // Sent by page-bridge.js, which can't reach the log itself
+    document.addEventListener('sct-error', event => toolkit.log('error', 'page-bridge', String(event.detail)));
 
     Object.assign(toolkit, {
         editorFeature, refresh: schedule, isContentEditor, authorToolboxIsOn, getItem, el, insertBar, messageBar, callPage, GUID

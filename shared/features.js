@@ -13,8 +13,8 @@
     const FEATURES = [
         { group: 'Henry Schein', key: 'enhanceDeviceEditor', title: 'Enhanced Device Editor',
           description: 'Top/Bottom buttons, datasource names and clearer placeholders' },
-        { group: 'Henry Schein', key: 'hideSkuListingTabs', title: 'Hide extra SKU Listing tabs',
-          description: 'Show only the core tabs on SKU Listing items', needs: 'tabSections' },
+        { group: 'Henry Schein', key: 'hideSkuListingTabs', title: 'Hide extra tabs',
+          description: 'Hides rarely used tabs, such as Appearance and Workflow', needs: 'tabSections' },
 
         { group: 'General', key: 'desktopNotifications', title: 'Desktop notifications',
           description: 'Tells you when a publish finishes' },

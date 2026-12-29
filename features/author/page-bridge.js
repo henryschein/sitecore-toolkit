@@ -22,6 +22,10 @@
     document.addEventListener('sct-call', event => {
         if (typeof scForm === 'undefined') return;
         const { action, ...args } = JSON.parse(event.detail);
-        actions[action]?.(args);
+        try {
+            actions[action]?.(args);
+        } catch (error) {
+            document.dispatchEvent(new CustomEvent('sct-error', { detail: `${action}: ${error}` }));
+        }
     });
 })();

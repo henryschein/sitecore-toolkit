@@ -271,8 +271,10 @@
             } catch (error) {
                 layout.entries = null;
                 layout.status = 'failed';
-                console.warn(
-                    '[Device Editor] Datasource names unavailable:',
+                SitecoreToolkit.log(
+                    'warn',
+                    'enhanceDeviceEditor',
+                    'Datasource names unavailable',
                     error
                 );
             }
@@ -541,8 +543,10 @@
 
         if (Date.now() - session.outOfSyncSince > SETTLE_MS) {
             session.broken = true;
-            console.info(
-                '[Device Editor] List changed; datasource names ' +
+            SitecoreToolkit.log(
+                'info',
+                'enhanceDeviceEditor',
+                'List changed; datasource names ' +
                 'will return after saving.'
             );
         }

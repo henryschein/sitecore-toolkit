@@ -11,7 +11,7 @@ Every feature has a checkbox in the toolkit popup, except the scroll fix.
 | Feature | What it does |
 | --- | --- |
 | Enhanced Device Editor | Adds **Top** and **Bottom** buttons, shows the name of each component's linked datasource, marks components that have none as **Empty**, simplifies placeholder names, marks disabled components, and keeps the selected component in view |
-| Hide extra SKU Listing tabs | Shows only the core tabs on SKU Listing items (needs Tab sections) |
+| Hide extra tabs | Hides rarely used tabs, such as Appearance, Item Buckets and Workflow. A line under the tabs says how many are hidden and lets you show them. SKU Listing items show only the core tabs. Needs Tab sections |
 | Scroll fix | Lets you scroll pages that get stuck with scrolling turned off. Always on |
 
 **General**
@@ -96,16 +96,28 @@ The toolkit popup tells you when a new version is available. To install it:
 3. Go to `chrome://extensions/` and click the reload icon on Sitecore Toolkit.
 4. Refresh your Sitecore tabs.
 
+## Report a problem
+
+The toolkit keeps a log of its own errors on your computer. Nothing is sent automatically.
+
+1. Click the toolkit icon and choose **Download log** at the bottom.
+2. Send the file by email or Teams to the person who gave you the toolkit. Say what you were doing and roughly when.
+
+The log has the time and details of each error, your browser version, which features are on, and the paths of the Sitecore items you opened. It doesn't include field content, searches or the Sitecore server address. Don't post it in a GitHub issue, because this repository is public.
+
+If the toolkit stops working right after an update, refresh your Sitecore tabs first.
+
 ## Development
 
 Clone the repo and load its root folder with **Load unpacked**. There is no build step and nothing to install. After changing a file, reload the extension and refresh the Sitecore tab.
 
 ```
 manifest.json      Which scripts run on which pages
-background.js      Live status requests and desktop notifications
+background.js      Live status requests, desktop notifications and the log
 features/          One script per feature
 features/author/   Content Editor features, which share core.js
 shared/features.js List of features with a checkbox, and the settings helper
+shared/log.js      Records errors for the log file
 shared/sites.js    Default sites for Live URL, and how addresses are built
 vendor/            CodeMirror, used by the syntax highlighter
 options/           Page for editing the Live URL sites
@@ -128,13 +140,19 @@ scripts/           Check and release scripts (need Node.js)
    })();
    ```
 
-3. Add it to `content_scripts` in `manifest.json`, with `shared/features.js` listed first.
+3. Add it to `content_scripts` in `manifest.json`, with `shared/features.js` and `shared/log.js` listed first.
 4. Add a line under **Unreleased** in `CHANGELOG.md`.
 5. Run `npm run check`.
+
+To log a problem you catch yourself, call `SitecoreToolkit.log('error', 'myFeature', 'What failed', error)`. Uncaught errors are logged automatically. Never log field content.
 
 This repository is public. Don't commit internal hostnames, credentials or content.
 
 For a Content Editor feature, use `SitecoreToolkit.editorFeature()` instead. It handles Sitecore redrawing the page. See the top of `features/author/core.js`.
+
+### Change which tabs are hidden
+
+Edit `EXTRA_TABS` at the top of `features/hide-tabs.js`.
 
 ### Add a site to Live URL for everyone
 

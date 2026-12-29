@@ -1,0 +1,5 @@
+.sctTabNote { flex: none; padding: 6px 2px 5px; font-size: 11px; line-height: 16px; color: #707070; }
+.sctTabNote b { margin-left: 6px; color: #a94442; }
+.sctTabNote b:empty { display: none; }
+.sctTabNote button { margin-left: 6px; padding: 0; border: 0; font: inherit; color: #2694c0; background: none;
+    text-decoration: underline; cursor: pointer; }

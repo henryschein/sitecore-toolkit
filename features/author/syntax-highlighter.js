@@ -75,7 +75,7 @@
                         editor.setValue(textarea.value);
                     }
                 }
-            }).catch(error => console.warn('[Sitecore Toolkit] Syntax highlighter:', error));
+            }).catch(error => SitecoreToolkit.log('error', 'syntaxHighlighter', '', error));
         },
         remove() {
             enabled = false;

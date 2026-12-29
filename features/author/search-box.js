@@ -77,7 +77,7 @@
                 render(parse(await response.text()), query);
             } catch (error) {
                 if (signal.aborted) return;
-                console.warn('[Sitecore Toolkit] Search failed:', error);
+                SitecoreToolkit.log('warn', 'searchBox', 'Search failed', error);
                 show(el('p', {}, 'Search failed. You may need to sign in to Sitecore again.'));
             }
         }
