@@ -5,6 +5,8 @@ release notes.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-29
+
 ### Added
 - Enhanced Device Editor: Top/Bottom buttons, linked datasource names, readable
   placeholders, and the selected rendering stays in view. It can be switched off
