@@ -16,20 +16,50 @@ Datasource names come from the page's **saved** layout and usually take 10–20 
 
 ## Install
 
-1. Download [sitecore-toolkit.zip](https://github.com/henryschein/sitecore-toolkit/releases/latest/download/sitecore-toolkit.zip) and unzip it somewhere permanent, such as your Documents folder. The browser runs the extension from that folder, so don't delete it.
-2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `sitecore-toolkit` folder that contains `manifest.json`.
-4. Refresh any open Sitecore tabs.
+**1. Download and unzip**
 
-If you used the "Sitecore Device Editor - Enhanced" Tampermonkey script, turn it off. Running both causes conflicts.
+- Download [sitecore-toolkit.zip](https://github.com/henryschein/sitecore-toolkit/releases/latest/download/sitecore-toolkit.zip).
+- Move it somewhere permanent, such as your Documents folder.
+- Right-click it and choose **Extract All**, then **Extract**. You get a `sitecore-toolkit` folder.
+
+Keep this folder. The extension stops working if you move or delete it.
+
+**2. Open the extensions page**
+
+Copy this into the address bar and press Enter:
+
+```
+chrome://extensions/
+```
+
+In Edge, use `edge://extensions/`.
+
+**3. Turn on Developer mode**
+
+Make sure the **Developer mode** switch is on:
+
+![Developer mode switch turned on](docs/developer-mode.png)
+
+**4. Load the extension**
+
+- Click **Load unpacked**.
+- Choose the `sitecore-toolkit` folder you extracted. Don't choose the zip file.
+
+**5. Refresh your Sitecore tabs**
+
+That's it. Click the toolkit icon in the browser toolbar to switch features on or off.
+
+> [!IMPORTANT]
+> If you use the "Sitecore Device Editor - Enhanced" Tampermonkey script, turn it off. Running both causes conflicts.
 
 ## Update
 
-The popup tells you when a new version is available. The extension does not update itself:
+The toolkit popup tells you when a new version is available. To install it:
 
-1. Download the new zip and replace the contents of your existing `sitecore-toolkit` folder. Keep the folder in the same place so your settings are kept.
-2. On the extensions page, click the reload icon on Sitecore Toolkit.
-3. Refresh any open Sitecore tabs.
+1. Download the [latest zip](https://github.com/henryschein/sitecore-toolkit/releases/latest/download/sitecore-toolkit.zip) and unzip it.
+2. Copy everything inside the new folder into your existing `sitecore-toolkit` folder, replacing the old files.
+3. Go to `chrome://extensions/` and click the reload icon on Sitecore Toolkit.
+4. Refresh your Sitecore tabs.
 
 ## Development
 

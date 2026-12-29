@@ -5,6 +5,13 @@ release notes.
 
 ## [Unreleased]
 
+### Fixed
+- Unzipping the download no longer creates a `sitecore-toolkit` folder inside
+  another one.
+
+### Changed
+- Simpler install and update steps in the README.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

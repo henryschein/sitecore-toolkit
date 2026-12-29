@@ -25,9 +25,9 @@ jobs:
 
       - name: Build zip
         run: |
-          mkdir -p dist/sitecore-toolkit
-          cp -r manifest.json features icons popup shared dist/sitecore-toolkit/
-          cd dist && zip -r sitecore-toolkit.zip sitecore-toolkit
+          # Files sit at the top of the zip: "Extract All" makes the folder itself.
+          mkdir -p dist
+          zip -r dist/sitecore-toolkit.zip manifest.json features icons popup shared
 
       - name: Create release
         env:
