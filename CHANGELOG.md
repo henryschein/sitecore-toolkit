@@ -5,6 +5,8 @@ release notes.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-29
+
 ### Added
 - Features from Sitecore Author Toolbox, each with its own checkbox: desktop
   notifications, syntax highlighter, reload from where you left off, search box,
