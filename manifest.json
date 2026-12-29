@@ -1,26 +1,42 @@
 {
   "manifest_version": 3,
-  "name": "Sitecore Item Automation",
-  "version": "1.0",
-  "description": "Automates the creation of items in Sitecore.",
+  "name": "Sitecore Toolkit",
+  "version": "1.1.0",
+  "description": "Productivity tools for the Sitecore Content Editor.",
   "permissions": [
-    "activeTab",
-    "scripting"
+    "storage"
   ],
   "action": {
-    "default_popup": "popup.html",
+    "default_title": "Sitecore Toolkit",
+    "default_popup": "popup/popup.html",
     "default_icon": {
-      "16": "icon16.png",
-      "48": "icon48.png",
-      "128": "icon128.png"
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
     }
   },
   "icons": {
-    "16": "icon16.png",
-    "48": "icon48.png",
-    "128": "icon128.png"
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   },
-  "background": {
-    "service_worker": "background.js"
-  }
+  "content_scripts": [
+    {
+      "matches": ["*://*/sitecore/*"],
+      "js": ["shared/features.js", "features/sku-listing-tabs.js"],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://*/sitecore/*", "https://*.azurewebsites.net/*"],
+      "js": ["shared/features.js", "features/device-editor.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["features/remove-overflow-hidden.js"],
+      "run_at": "document_end"
+    }
+  ]
 }

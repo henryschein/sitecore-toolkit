@@ -1,0 +1,9 @@
+{
+  "name": "sitecore-toolkit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "release": "node scripts/release.mjs"
+  }
+}

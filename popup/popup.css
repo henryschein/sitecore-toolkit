@@ -1,0 +1,13 @@
+body { font-family: sans-serif; width: 300px; margin: 0; padding: 12px; font-size: 13px; }
+h3 { margin: 0 0 10px 0; font-size: 15px; }
+.menu-item { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+             width: 100%; box-sizing: border-box; padding: 10px; margin-bottom: 6px;
+             border: 1px solid #ddd; border-radius: 4px; background: #fff; text-align: left;
+             font: inherit; cursor: pointer; }
+.menu-item:hover { background: #f3f7ff; border-color: #007bff; }
+.menu-item .desc { display: block; color: #666; font-size: 11px; margin-top: 2px; }
+.menu-item input[type="checkbox"] { flex: none; width: 16px; height: 16px; cursor: pointer; }
+.update { display: block; padding: 8px 10px; margin-bottom: 8px; border-radius: 4px;
+          background: #e7f1ff; color: #0056b3; }
+.update[hidden] { display: none; }
+.version { color: #666; font-size: 11px; }
