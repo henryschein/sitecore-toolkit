@@ -5,6 +5,8 @@ release notes.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-29
+
 ### Added
 - The toolkit keeps a log of its own errors. If something goes wrong, click
   **Download log** in the popup and send the file.
