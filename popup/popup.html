@@ -3,17 +3,31 @@
 <head>
   <meta charset="utf-8">
   <title>Sitecore Toolkit</title>
+  <link rel="stylesheet" href="../shared/ui.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <h3>Sitecore Toolkit</h3>
+  <header class="topbar">
+    <img src="../images/henry-schein-logo.svg" alt="Henry Schein" width="160" height="17">
+    <h1>Sitecore Toolkit</h1>
+  </header>
 
-  <a id="update" class="update" target="_blank" rel="noopener" hidden></a>
+  <main>
+    <a id="update" class="update" target="_blank" rel="noopener" hidden></a>
 
-  <!-- One checkbox per entry in shared/features.js -->
-  <div id="features"></div>
+    <p id="conflict" class="note" hidden>
+      <b>Sitecore Author Toolbox is also on,</b> so the General and Content Editor features are paused.
+      Turn it off on the extensions page, then refresh Sitecore.
+    </p>
 
-  <div id="version" class="version"></div>
+    <!-- One switch per entry in shared/features.js -->
+    <div id="features"></div>
+  </main>
+
+  <footer>
+    <span id="version"></span>
+    <a href="https://github.com/henryschein/sitecore-toolkit/releases" target="_blank" rel="noopener">What's new</a>
+  </footer>
 
   <script src="../shared/features.js"></script>
   <script src="popup.js"></script>

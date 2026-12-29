@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sitecore Toolkit: Live URL sites</title>
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="topbar">
+    <img src="../images/henry-schein-logo.svg" alt="Henry Schein" width="160" height="17">
+    <h1>Sitecore Toolkit</h1>
+  </header>
+
+  <main>
+    <h2 class="page-title">Live URL sites</h2>
+    <p class="intro">Tells the toolkit where each Sitecore site is published. Henry Schein sites are already filled in.</p>
+
+    <form id="form" class="card" novalidate>
+      <table>
+        <thead>
+          <tr>
+            <th>Home item path in Sitecore</th>
+            <th>Public address</th>
+            <th>Language in address</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="sites"></tbody>
+      </table>
+      <button type="button" id="add" class="btn-text">+ Add a site</button>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" id="reset" class="btn">Restore the original list</button>
+        <span id="message" role="status"></span>
+      </div>
+    </form>
+
+    <section class="help">
+      <h2 class="group-title">Help</h2>
+      <dl class="card">
+        <dt>Path</dt>
+        <dd>Open the site's Home item and copy <b>Item path</b> from Quick Info.</dd>
+        <dt>Language in address</dt>
+        <dd>On gives <code>example.com/en-us/page</code>, off gives <code>example.com/page</code>. If the language goes
+          somewhere else, put <code>{lang}</code> in the address, such as <code>https://example.com/shop/{lang}</code>.</dd>
+        <dt>New websites</dt>
+        <dd>The browser asks for permission to access them. Live status needs that to check pages.</dd>
+      </dl>
+    </section>
+  </main>
+
+  <template id="row">
+    <tr>
+      <td><input name="path" aria-label="Home item path in Sitecore" placeholder="/sitecore/content/…/home" spellcheck="false"></td>
+      <td><input name="url" aria-label="Public address" placeholder="https://www.example.com" spellcheck="false"></td>
+      <td class="center"><input name="language" type="checkbox" role="switch" class="switch" aria-label="Language in address" checked></td>
+      <td><button type="button" class="btn-text remove">Remove</button></td>
+    </tr>
+  </template>
+
+  <script src="../shared/sites.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

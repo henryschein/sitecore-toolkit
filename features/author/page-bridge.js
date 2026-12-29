@@ -1,0 +1,27 @@
+// page-bridge.js
+// Runs in the page itself (world: MAIN) because extension scripts can't see
+// Sitecore's scForm object. The other scripts ask for things with callPage().
+(() => {
+    const actions = {
+        loadItem({ id, language, version }) {
+            const args = [`id=${id}`];
+            if (language) args.push(`language=${language}`);
+            if (version) args.push(`version=${version}`);
+            scForm.invoke(`item:load(${args.join(',')})`);
+        },
+        // For sections Sitecore hasn't sent to the browser yet
+        openSection({ name }) {
+            scForm.postRequest('', '', '', `ToggleSection("${name.replace(/["\\]/g, '')}","1")`);
+        },
+        // So Sitecore offers to save fields the toolkit filled in
+        markModified() {
+            scForm.setModified?.(true);
+        }
+    };
+
+    document.addEventListener('sct-call', event => {
+        if (typeof scForm === 'undefined') return;
+        const { action, ...args } = JSON.parse(event.detail);
+        actions[action]?.(args);
+    });
+})();

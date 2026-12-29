@@ -5,23 +5,51 @@
 (() => {
     if (globalThis.SitecoreToolkit) return;
 
+    // key:     storage key. Never rename one: users would lose their setting.
+    // group:   heading in the popup. Keep features of a group together.
+    // needs:   key of another feature this one depends on (optional).
+    // setup:   text of a link to the options page (optional).
+    // default: true unless stated.
     const FEATURES = [
-        {
-            // Storage key. Never rename one: users would lose their setting.
-            key: 'hideSkuListingTabs',
-            title: 'Hide extra SKU Listing tabs',
-            description: 'Show only the core tabs on SKU Listing items',
-            default: true
-        },
-        {
-            key: 'enhanceDeviceEditor',
-            title: 'Enhanced Device Editor',
-            description: 'Top/Bottom buttons, datasource names and clearer placeholders',
-            default: true
-        }
+        { group: 'Henry Schein', key: 'enhanceDeviceEditor', title: 'Enhanced Device Editor',
+          description: 'Top/Bottom buttons, datasource names and clearer placeholders' },
+        { group: 'Henry Schein', key: 'hideSkuListingTabs', title: 'Hide extra SKU Listing tabs',
+          description: 'Show only the core tabs on SKU Listing items', needs: 'tabSections' },
+
+        { group: 'General', key: 'desktopNotifications', title: 'Desktop notifications',
+          description: 'Tells you when a publish finishes' },
+        { group: 'General', key: 'syntaxHighlighter', title: 'Syntax highlighter',
+          description: 'Colors HTML and Scriban code' },
+        { group: 'General', key: 'resumeLastItem', title: 'Reload from where you left off',
+          description: 'Reopens your last item, and makes Back and Forward work' },
+        { group: 'General', key: 'searchBox', title: 'Search box',
+          description: 'Find content or media from the top bar' },
+
+        { group: 'Content Editor', key: 'liveUrl', title: 'Live URL',
+          description: 'Link to the page on the public website', setup: 'Set up sites' },
+        { group: 'Content Editor', key: 'liveStatus', title: 'Live status',
+          description: 'Checks whether the page is published', needs: 'liveUrl' },
+        { group: 'Content Editor', key: 'groupedErrors', title: 'Grouped errors',
+          description: 'Lists validation errors at the top of the item' },
+        { group: 'Content Editor', key: 'tabSections', title: 'Tab sections',
+          description: 'Shows field sections as tabs' },
+        { group: 'Content Editor', key: 'languageFlags', title: 'Language flags',
+          description: 'Flags in the language menu, editor tab and publish window' },
+        { group: 'Content Editor', key: 'treeAutoExpand', title: 'Tree auto expand',
+          description: 'Keeps opening folders that hold a single item' },
+        { group: 'Content Editor', key: 'characterCounter', title: 'Character counter',
+          description: 'Shows the length of text fields' },
+        { group: 'Content Editor', key: 'rightToLeft', title: 'Right-to-left text',
+          description: 'For Arabic, Hebrew, Persian, Urdu and Sindhi' },
+        { group: 'Content Editor', key: 'translateCopy', title: 'Translate mode copy button',
+          description: 'Copies text between languages in Translate mode' },
+        { group: 'Content Editor', key: 'messageBarIcons', title: 'Fancy message bars',
+          description: 'Clearer icons on Sitecore warnings' },
+        { group: 'Content Editor', key: 'editorExtras', title: 'Other enhancements',
+          description: 'Copy buttons, item name in the browser tab, switches and more' }
     ];
 
-    const defaults = Object.fromEntries(FEATURES.map(f => [f.key, f.default]));
+    const defaults = Object.fromEntries(FEATURES.map(f => [f.key, f.default ?? true]));
 
     // Calls onChange(enabled) once with the saved setting, then on every change.
     function watchFeature(key, onChange) {

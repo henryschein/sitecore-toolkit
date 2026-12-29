@@ -1,0 +1,64 @@
+/* Styles for the scripts in this folder. Everything is prefixed with "sct",
+   apart from the tabs, which are matched by data-sct. */
+
+#scEditorTabs[data-sct] { padding: 8px 0 0 10px; background: #fff; }
+#scEditorTabs[data-sct] > ul { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0; padding: 0; list-style: none; }
+#scEditorTabs[data-sct] .scEditorTabEmpty { width: 4px; }
+#scEditorTabs[data-sct] .scEditorTab { padding: 9px 13px; border: 1px solid #ccc; border-top-width: 2px; background: #fff;
+    color: #474747; font-size: 12px; font-weight: 600; cursor: pointer; }
+#scEditorTabs[data-sct] .scEditorTab:hover { border-top-color: #dc291e; }
+#scEditorTabs[data-sct] .scEditorTabSelected { border-top-color: #dc291e; border-bottom-color: #f0f0f0; background: #f0f0f0; }
+#scEditorTabs[data-sct] .sctTabError::before { content: ""; display: inline-block; width: 7px; height: 7px;
+    margin-right: 6px; border-radius: 50%; background: #dc291e; }
+
+.sctStatus { margin-left: 6px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;
+    color: #474747; background: #e3e3e3; }
+.sctStatus:empty { display: none; }
+.sctStatus[data-state="live"] { color: #fff; background: #3c763d; }
+.sctStatus[data-state="missing"] { color: #fff; background: #a94442; }
+
+.sctFlag { width: 18px; height: auto; margin-right: 5px; vertical-align: middle; }
+.sctHasVersion { display: inline-block; padding: 0 4px; border-radius: 3px; color: #000; background: #ffe96b; }
+
+.sctCountParent { position: relative !important; }
+[data-sct-counted] { padding-right: 80px !important; }
+.sctCount { position: absolute; right: 12px; bottom: 7px; line-height: 20px; color: #707070; pointer-events: none; }
+
+.sctRtl #Editors input:not([type]), .sctRtl #Editors input[type="text"], .sctRtl #Editors select,
+.sctRtl #Editors textarea { direction: rtl !important; }
+.sctRtl .sctCount { right: auto; left: 12px; }
+.sctRtl [data-sct-counted] { padding-right: 10px !important; padding-left: 80px !important; }
+
+.sctCopy { padding: 2px 6px; cursor: pointer; }
+
+#sctSearch { position: absolute; top: 6px; left: 50%; z-index: 1000; width: 450px; max-width: 45vw;
+    transform: translateX(-50%); text-align: left; }
+#sctSearch input { box-sizing: border-box; width: 100%; height: 36px; padding: 6px 12px; border: 1px solid #555;
+    border-radius: 4px; font-size: 14px; color: #ddd; background: #1c1c1c; }
+#sctSearch input:focus { color: #333; background: #fff; }
+#sctSearch .sctResults { max-height: 70vh; margin-top: 6px; padding: 6px 0; overflow-y: auto; border-radius: 4px;
+    color: #333; background: #fff; box-shadow: 0 5px 30px rgba(0, 0, 0, 0.35); }
+#sctSearch .sctResults[hidden] { display: none; }
+#sctSearch h4, #sctSearch p { margin: 0; padding: 8px 14px; font-size: 12px; color: #666; }
+#sctSearch .sctResults button { display: block; width: 100%; padding: 7px 14px; border: 0; text-align: left;
+    font: inherit; font-size: 13px; color: #333; background: none; cursor: pointer; }
+#sctSearch .sctResults button:hover, #sctSearch .sctResults button:focus { outline: 0; background: #d9edf7; }
+#sctSearch .sctResults span { display: block; overflow: hidden; font-size: 11px; color: #666; white-space: nowrap;
+    text-overflow: ellipsis; }
+
+.sctCodeSource { display: none !important; }
+.CodeMirror { border: 1px solid #ccc; font-size: 13px; line-height: 18px; text-align: left; }
+
+.sctCopyValue { margin-left: 4px; padding: 1px 8px; border: 1px solid #ccc; border-radius: 3px; font-size: 11px;
+    background: #fff; cursor: pointer; }
+.sctOpenItem { display: block; padding: 2px 0; }
+.sctPath { margin-left: 6px; font-size: 11px; color: #707070; }
+.sctExtras .scEditorPanel input[type="checkbox"] { appearance: none; position: relative; width: 40px; height: 22px;
+    margin: 3px 6px 3px 0; border: 0; border-radius: 11px; vertical-align: middle; background: #bbb; cursor: pointer;
+    transition: background 0.15s; }
+.sctExtras .scEditorPanel input[type="checkbox"]::before { content: ""; position: absolute; top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left 0.15s; }
+.sctExtras .scEditorPanel input[type="checkbox"]:checked { background: #3c763d; }
+.sctExtras .scEditorPanel input[type="checkbox"]:checked::before { left: 20px; }
+.sctExtras .scEditorPanel input[type="checkbox"]:disabled { opacity: 0.5; }
+.sctExtras .scEditorPanel input[type="checkbox"]:focus-visible { outline: 2px solid #2694c0; outline-offset: 2px; }

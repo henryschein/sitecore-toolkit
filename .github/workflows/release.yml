@@ -27,7 +27,8 @@ jobs:
         run: |
           # Files sit at the top of the zip: "Extract All" makes the folder itself.
           mkdir -p dist
-          zip -r dist/sitecore-toolkit.zip manifest.json features icons popup shared
+          zip -r dist/sitecore-toolkit.zip \
+            manifest.json background.js features icons images options popup shared vendor THIRD_PARTY_NOTICES.md
 
       - name: Create release
         env:

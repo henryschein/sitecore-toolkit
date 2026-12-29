@@ -4,11 +4,44 @@ A Chrome and Edge extension that makes the Sitecore Content Editor easier to wor
 
 ## Features
 
-| Feature | What it does | Checkbox |
-| --- | --- | --- |
-| Enhanced Device Editor | Adds **Top** and **Bottom** buttons, shows the name of each component's linked datasource, marks components that have none as **Empty**, simplifies placeholder names, marks disabled components, and keeps the selected component in view | Yes |
-| Hide extra SKU Listing tabs | Shows only the core tabs on SKU Listing items | Yes |
-| Scroll fix | Lets you scroll pages that get stuck with scrolling turned off | Always on |
+Every feature has a checkbox in the toolkit popup, except the scroll fix.
+
+**Henry Schein**
+
+| Feature | What it does |
+| --- | --- |
+| Enhanced Device Editor | Adds **Top** and **Bottom** buttons, shows the name of each component's linked datasource, marks components that have none as **Empty**, simplifies placeholder names, marks disabled components, and keeps the selected component in view |
+| Hide extra SKU Listing tabs | Shows only the core tabs on SKU Listing items (needs Tab sections) |
+| Scroll fix | Lets you scroll pages that get stuck with scrolling turned off. Always on |
+
+**General**
+
+| Feature | What it does |
+| --- | --- |
+| Desktop notifications | Tells you when a publish finishes |
+| Syntax highlighter | Colors code in the rich text editor's HTML tab, the Edit HTML window and Scriban fields |
+| Reload from where you left off | Reopens your last item, and makes the browser's Back and Forward buttons work |
+| Search box | Finds content or media from the top bar |
+
+**Content Editor**
+
+| Feature | What it does |
+| --- | --- |
+| Live URL | Links to the page on the public website. Henry Schein sites are already set up |
+| Live status | Checks whether that page is published, and checks again after you publish |
+| Grouped errors | Lists validation errors at the top. Click one to go to the field |
+| Tab sections | Shows field sections as tabs. A red dot marks sections with errors |
+| Language flags | Adds flags to the language menu, editor tab and publish window, and lists languages that have a version first |
+| Tree auto expand | Keeps opening folders that hold a single item |
+| Character counter | Shows the length of text fields |
+| Right-to-left text | For Arabic, Hebrew, Persian, Urdu and Sindhi |
+| Translate mode copy button | Copies text fields from one language to the other. Rich text fields are not copied |
+| Fancy message bars | Clearer icons on Sitecore warnings |
+| Other enhancements | Copy buttons in Quick Info, the item name in the browser tab, a link to open the item selected in a list, paths in tree search results, on/off switches, and the Folder tab instead of Search |
+
+To add or change websites for Live URL, click **Set up sites** in the popup. Your list is kept when the toolkit updates.
+
+Live URL needs Sitecore's **Quick Info** section. If it is missing, turn it on in Sitecore's Application Options.
 
 Click the toolkit icon in the browser toolbar to switch features on or off. Changes apply right away.
 
@@ -50,7 +83,9 @@ Make sure the **Developer mode** switch is on:
 That's it. Click the toolkit icon in the browser toolbar to switch features on or off.
 
 > [!IMPORTANT]
-> If you use the "Sitecore Device Editor - Enhanced" Tampermonkey script, turn it off. Running both causes conflicts.
+> Turn these off if you have them, because they conflict with the toolkit:
+> - The **Sitecore Author Toolbox** extension. The toolkit's General and Content Editor features stay paused while it is on.
+> - The "Sitecore Device Editor - Enhanced" Tampermonkey script.
 
 ## Update
 
@@ -67,9 +102,15 @@ Clone the repo and load its root folder with **Load unpacked**. There is no buil
 
 ```
 manifest.json      Which scripts run on which pages
+background.js      Live status requests and desktop notifications
 features/          One script per feature
+features/author/   Content Editor features, which share core.js
 shared/features.js List of features with a checkbox, and the settings helper
+shared/sites.js    Default sites for Live URL, and how addresses are built
+vendor/            CodeMirror, used by the syntax highlighter
+options/           Page for editing the Live URL sites
 popup/             Toolbar popup, built from the feature list
+shared/ui.css      Look of the popup and options page, from the GEP Component Library
 scripts/           Check and release scripts (need Node.js)
 ```
 
@@ -93,6 +134,16 @@ scripts/           Check and release scripts (need Node.js)
 
 This repository is public. Don't commit internal hostnames, credentials or content.
 
+For a Content Editor feature, use `SitecoreToolkit.editorFeature()` instead. It handles Sitecore redrawing the page. See the top of `features/author/core.js`.
+
+### Add a site to Live URL for everyone
+
+People can add their own sites on the options page. To include one in the toolkit:
+
+1. Add the site to `DEFAULTS` in `shared/sites.js`.
+2. Add the address to `host_permissions` in `manifest.json`.
+3. Run `npm run check`.
+
 ### Publish a release
 
 Commit your work on `main`, then run one of these:
@@ -104,3 +155,7 @@ npm run release major   # big changes:  1.2.0 -> 2.0.0
 ```
 
 This updates the version and changelog, then commits, tags and pushes. GitHub Actions builds the zip and publishes it on the [Releases](https://github.com/henryschein/sitecore-toolkit/releases) page.
+
+## Credits
+
+The General and Content Editor features are based on [Sitecore Author Toolbox](https://github.com/ugo-quaisse/sitecore-author-toolbox) by Ugo Quaisse, used under the MIT license. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -5,6 +5,20 @@ release notes.
 
 ## [Unreleased]
 
+### Added
+- Features from Sitecore Author Toolbox, each with its own checkbox: desktop
+  notifications, syntax highlighter, reload from where you left off, search box,
+  Live URL, Live status, grouped errors, tab sections, language flags, tree auto
+  expand, character counter, right-to-left text, Translate mode copy button,
+  fancy message bars and other enhancements.
+- Live URL is already set up for the US, Canada, InSource, UK, Kent Express and
+  corporate websites. Add or change sites with **Set up sites** in the popup.
+
+### Changed
+- New look for the popup, based on the GEP Component Library.
+- Turn off Sitecore Author Toolbox after updating. While it is on, the features
+  above stay paused so the two don't conflict.
+
 ## [1.3.0] - 2026-12-29
 
 ### Added

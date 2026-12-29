@@ -1,0 +1,82 @@
+/* ui.css
+   Look of the popup and options page. Colors, spacing and shapes come from the
+   GEP Component Library: https://henryschein.github.io/GEP-Component-Library/ */
+
+:root {
+  --hs-dark-blue: #002f6e;
+  --hs-blue: #0072bc;
+  --hs-blue-s1: #0061a0;
+  --hs-blue-t2: #e6f1f9;
+  --hs-blue-t3: #b3d5eb;
+  --hs-red-s1: #c9181f;
+
+  --color-bg: #f3f5f8;
+  --color-surface: #fff;
+  --color-surface-alt: #f8fafc;
+  --color-border: #e1e6ec;
+  --color-border-strong: #c9d1db;
+  --color-text: #1a2027;
+  --color-text-subtle: #5f6976;
+  --color-note-bg: #fff8ec;
+  --color-note-border: #f3d7a6;
+  --color-note-text: #5c4200;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+  --shadow-md: 0 1px 3px rgba(16, 24, 40, .06), 0 4px 12px rgba(16, 24, 40, .05);
+}
+
+/* Azo Sans is licensed, so it isn't included: used only if it is installed */
+@font-face { font-family: "Azo Sans"; font-weight: 400; src: local("Azo Sans Regular"), local("AzoSans-Regular"), local("Azo Sans"); }
+@font-face { font-family: "Azo Sans"; font-weight: 700; src: local("Azo Sans Bold"), local("AzoSans-Bold"); }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body { margin: 0; background: var(--color-bg); color: var(--color-text);
+  font: 14px/1.45 "Azo Sans", "Segoe UI", -apple-system, Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+a { color: var(--hs-blue); }
+:focus-visible { outline: 2px solid var(--hs-blue); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+/* Header: brand rule, logo, divider, product name */
+.topbar { position: relative; display: flex; align-items: center; gap: 14px; flex: none; padding: 17px 16px 14px;
+  background: var(--color-surface); border-bottom: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }
+.topbar::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--hs-dark-blue); }
+.topbar img { display: block; width: 160px; height: auto; }
+.topbar h1 { padding-left: 14px; border-left: 1px solid var(--color-border-strong); font-size: 15px; line-height: 24px;
+  font-weight: 700; white-space: nowrap; color: var(--hs-dark-blue); }
+
+.group-title { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 8px; font-size: 12px;
+  font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--hs-dark-blue); }
+.count { padding: 1px 8px; border-radius: 10px; font-weight: 400; letter-spacing: 0; text-transform: none;
+  color: var(--color-text-subtle); background: #e6ebf1; }
+
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md); }
+
+.note { padding: 10px 12px; border: 1px solid var(--color-note-border); border-radius: var(--radius-md); font-size: 13px;
+  color: var(--color-note-text); background: var(--color-note-bg); }
+
+/* Checkbox shown as a switch */
+.switch { appearance: none; position: relative; flex: none; width: 38px; height: 22px; margin: 0; border-radius: 11px;
+  background: #8a94a1; cursor: pointer; transition: background .15s; }
+.switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .3); transition: transform .15s; }
+.switch:checked { background: var(--hs-blue); }
+.switch:checked::before { transform: translateX(16px); }
+.switch:focus-visible { border-radius: 11px; }
+.switch:disabled { cursor: default; opacity: .5; }
+
+.btn { padding: 8px 16px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); font-size: 13px;
+  font-weight: 700; background: var(--color-surface); cursor: pointer; }
+.btn:hover { border-color: var(--hs-blue); color: var(--hs-blue); }
+.btn-primary { color: #fff; background: var(--hs-blue); border-color: var(--hs-blue); }
+.btn-primary:hover { color: #fff; background: var(--hs-blue-s1); border-color: var(--hs-blue-s1); }
+.btn-text { padding: 0; border: 0; font-size: 12px; font-weight: 700; color: var(--hs-blue); background: none; cursor: pointer; }
+.btn-text:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
