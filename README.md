@@ -6,7 +6,7 @@ A Chrome and Edge extension that makes the Sitecore Content Editor easier to wor
 
 | Feature | What it does | Checkbox |
 | --- | --- | --- |
-| Enhanced Device Editor | Adds **Top** and **Bottom** buttons, shows the name of each component's linked datasource, simplifies placeholder names, marks disabled components, and keeps the selected component in view | Yes |
+| Enhanced Device Editor | Adds **Top** and **Bottom** buttons, shows the name of each component's linked datasource, marks components that have none as **Empty**, simplifies placeholder names, marks disabled components, and keeps the selected component in view | Yes |
 | Hide extra SKU Listing tabs | Shows only the core tabs on SKU Listing items | Yes |
 | Scroll fix | Lets you scroll pages that get stuck with scrolling turned off | Always on |
 

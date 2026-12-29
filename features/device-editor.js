@@ -738,6 +738,18 @@
                 font-weight: 600;
             }
 
+            #Renderings .scTmEmpty {
+                display: inline-block;
+                margin-left: 6px;
+                padding: 0 7px;
+                border-radius: 8px;
+                font-size: 10px;
+                font-weight: 600;
+                line-height: 15px;
+                color: #7a4b00;
+                background: #ffe2ad;
+            }
+
             #Renderings .scTmDisabledRow {
                 opacity: 0.6;
             }
@@ -1071,6 +1083,23 @@
             }
 
             /*
+             * "Empty" pill: Preview has this component and it
+             * has no datasource. Unknown is not the same as empty.
+             */
+            const isEmpty = Boolean(entry) && !entry.dataSource.trim();
+            let pill = label.querySelector('.scTmEmpty');
+
+            if (isEmpty && !pill) {
+                pill = d.createElement('span');
+                pill.className = 'scTmEmpty';
+                pill.textContent = 'Empty';
+                pill.title = 'No datasource linked';
+                bold.after(pill);
+            } else if (!isEmpty) {
+                pill?.remove();
+            }
+
+            /*
              * Build second line.
              */
             info.innerHTML = '';
@@ -1085,6 +1114,8 @@
                 if (slots[index].edited) {
                     notes.push('last saved name');
                 }
+            } else if (isEmpty && slots[index].edited) {
+                notes.push('empty when last saved');
             } else if (
                 layout?.status === 'loading' &&
                 !layout.entries &&

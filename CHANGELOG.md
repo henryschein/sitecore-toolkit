@@ -5,6 +5,10 @@ release notes.
 
 ## [Unreleased]
 
+### Added
+- Enhanced Device Editor: components with no linked datasource show an "Empty"
+  pill.
+
 ## [1.2.1] - 2026-12-29
 
 ### Fixed
