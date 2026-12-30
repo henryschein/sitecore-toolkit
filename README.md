@@ -10,7 +10,8 @@ Every feature has a checkbox in the toolkit popup, except the scroll fix.
 
 | Feature | What it does |
 | --- | --- |
-| Enhanced Device Editor | Adds **Top** and **Bottom** buttons, shows the name of each component's linked datasource, marks components that have none as **Empty**, simplifies placeholder names, marks disabled components, and keeps the selected component in view |
+| Enhanced Device Editor | Adds **Top**, **Bottom** and **Remove Disabled** buttons, shows the name of each component's linked datasource, marks components that have none as **Empty**, simplifies placeholder names, marks disabled components, keeps the selected component in view, and marks items in the page's Data folder that no component uses as **Not linked** in the content tree |
+| Get datasources automatically | Loads datasource names the first time you open each page's Device Editor. Off by default |
 | Hide extra tabs | Hides rarely used tabs, such as Appearance, Item Buckets and Workflow. A line under the tabs says how many are hidden and lets you show them. SKU Listing items show only the core tabs. **Choose tabs** lets you edit the list. Needs Tab sections |
 | Scroll fix | Lets you scroll pages that get stuck with scrolling turned off. Always on |
 
@@ -47,7 +48,11 @@ Live URL needs Sitecore's **Quick Info** section. If it is missing, turn it on i
 
 Click the toolkit icon in the browser toolbar to switch features on or off. Changes apply right away.
 
-Datasource names come from the page's **saved** layout and usually take 10–20 seconds to load. If you move or change components in ways the toolkit can't follow, it shows the generic component names until you save.
+Datasource names come from the page's **saved** layout and usually take 10–20 seconds to load. To load them, click **Get datasources** at the bottom of the Device Editor. They are kept until you close the browser tab. If you'd rather load them the first time you open each page's Device Editor, turn on **Get datasources automatically** in the popup. To load them again, click **Refresh datasources**. Do this after you save changes the toolkit can't follow, such as adding a component. Until then it shows the generic component names.
+
+To find items a page doesn't use, right-click the page or its **Data** folder in the content tree and choose **Find unlinked items**. You can then choose which ones to delete, and Sitecore asks you to confirm each one.
+
+**Not linked** pills appear once a page's datasources are loaded, and are as current as those names. They go away after changes the toolkit can't follow, until you refresh. They only cover that page, so check an item's links before deleting it. **Not linked?** means no active component uses the item, but the toolkit can't tell whether a disabled one does.
 
 ## Install
 

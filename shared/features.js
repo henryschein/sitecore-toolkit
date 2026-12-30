@@ -12,7 +12,10 @@
     // default: true unless stated.
     const FEATURES = [
         { group: 'Henry Schein', key: 'enhanceDeviceEditor', title: 'Enhanced Device Editor',
-          description: 'Top/Bottom buttons, datasource names and clearer placeholders' },
+          description: 'Top/Bottom buttons, datasource names, and pills for empty components and unlinked items' },
+        { group: 'Henry Schein', key: 'autoLoadDatasources', title: 'Get datasources automatically',
+          description: 'When off, click Get datasources in the Device Editor', needs: 'enhanceDeviceEditor',
+          default: false },
         { group: 'Henry Schein', key: 'hideSkuListingTabs', title: 'Hide extra tabs',
           description: 'Hides rarely used tabs, such as Appearance and Workflow', needs: 'tabSections',
           setup: { text: 'Choose tabs', section: 'tabs' } },

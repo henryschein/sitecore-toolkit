@@ -18,6 +18,7 @@
 .sctStatus[data-state="missing"] { color: #fff; background: #a94442; }
 
 .sctFlag { width: 18px; height: auto; margin-right: 5px; vertical-align: middle; }
+img[data-sct-replaced] { display: none; }
 .sctHasVersion { display: inline-block; padding: 0 4px; border-radius: 3px; color: #000; background: #ffe96b; }
 
 .sctCountParent { position: relative !important; }

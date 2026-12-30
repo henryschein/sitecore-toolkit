@@ -43,13 +43,23 @@
         let flag = target.querySelector(':scope > .sctFlag');
         if (!flag) {
             flag = el('img', { className: 'sctFlag', alt: '' });
+            // Sitecore hides every image in the language menu. Set here because
+            // this beats any stylesheet.
+            const visible = { display: 'inline-block', visibility: 'visible', opacity: '1', width: '18px', height: 'auto' };
+            Object.entries(visible).forEach(([name, value]) => flag.style.setProperty(name, value, 'important'));
             target.prepend(flag);
         }
         if (flag.src !== url) flag.src = url;
     }
 
-    // The language menu: flags, and languages that have a version first
-    function updateLanguageMenu(menu) {
+    // Names in the language menu: "English (Canada) : English (Canada)" in bold,
+    // with "0 versions." below. The menu's own markup differs between Sitecore versions.
+    const getMenuNames = () => [...document.querySelectorAll('b')].filter(b =>
+        (b.closest('#Languages') || / : /.test(b.textContent)) &&
+        /\d+ versions?\b|fallback version/i.test(b.parentElement.parentElement?.textContent || ''));
+
+    // Languages that have a version come first
+    function sortLanguageMenu(menu) {
         const items = [...menu.querySelectorAll('.scMenuPanelItem, .scMenuPanelItemSelected')];
         if (!items.length || items[0].dataset.sctFlagged) return;
 
@@ -58,12 +68,6 @@
 
         for (const item of items) {
             item.dataset.sctFlagged = '1';
-            const image = item.querySelector('img');
-            const name = item.querySelector('b')?.textContent;
-            if (image && name) {
-                image.dataset.sctSrc = image.src;
-                image.src = flagUrl(name);
-            }
             if (hasVersion(item)) versionOf(item).classList.add('sctHasVersion');
         }
         const parent = items[0].parentElement;
@@ -84,8 +88,14 @@
 
             const menu = document.getElementById('Languages');
             if (menu) {
-                updateLanguageMenu(menu);
+                sortLanguageMenu(menu);
                 menu.querySelectorAll(':scope > label').forEach(label => setFlag(label, label.textContent));
+            }
+            for (const name of getMenuNames()) {
+                setFlag(name, name.textContent);
+                // Some Sitecore versions have a small icon of their own
+                name.closest('.scMenuPanelItem, .scMenuPanelItemSelected')
+                    ?.querySelector('img:not(.sctFlag)')?.toggleAttribute('data-sct-replaced', true);
             }
             document.querySelectorAll('[data-sc-id="CheckBoxListLanguages"] td label > span')
                 .forEach(label => setFlag(label, label.textContent));
@@ -95,9 +105,8 @@
             document.querySelectorAll('.sctHasVersion').forEach(e => e.classList.remove('sctHasVersion'));
             document.querySelectorAll('[data-sct-flagged]').forEach(item => {
                 delete item.dataset.sctFlagged;
-                const image = item.querySelector('img[data-sct-src]');
-                if (image) image.src = image.dataset.sctSrc;
             });
+            document.querySelectorAll('[data-sct-replaced]').forEach(image => image.removeAttribute('data-sct-replaced'));
         }
     });
 })();

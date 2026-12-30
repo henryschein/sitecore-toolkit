@@ -9,6 +9,13 @@
             if (version) args.push(`version=${version}`);
             scForm.invoke(`item:load(${args.join(',')})`);
         },
+        // Sitecore asks for confirmation itself
+        deleteItem({ id }) {
+            if (/^\{[0-9A-F-]{36}\}$/i.test(id)) scForm.invoke(`item:delete(id=${id})`);
+        },
+        closeMenus() {
+            scForm.browser?.closePopups?.('sitecore-toolkit');
+        },
         // For sections Sitecore hasn't sent to the browser yet
         openSection({ name }) {
             scForm.postRequest('', '', '', `ToggleSection("${name.replace(/["\\]/g, '')}","1")`);

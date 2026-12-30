@@ -8,6 +8,7 @@
 
     const TOP_ID = 'myTopButton';
     const BOTTOM_ID = 'myBottomButton';
+    const REMOVE_DISABLED_ID = 'scTmRemoveDisabled';
     const ORIGINAL_NAME = 'data-sc-original-name';
     const ENHANCED = 'data-sc-enhanced';
 
@@ -52,14 +53,54 @@
      * your existing Sitecore login (no API key), and reads
      * each component's datasource from it.
      *
-     * Preview only knows the SAVED layout.
+     * Preview only knows the SAVED layout. It is slow, so it's
+     * only loaded when asked, or once per page if "Get
+     * datasources automatically" is on. It's then kept until you
+     * click "Refresh datasources" or close the browser tab.
      * ===================================================== */
 
     const DEFAULT_SITE = 'HenryScheinUS';
     const DEFAULT_LANG = 'en-US';
 
-    // page key -> { status, entries }
+    /*
+     * page key -> {
+     *   status    loading, ready or failed
+     *   entries   what Preview returned
+     *   lists     the rows with their entries, in every order the
+     *             saved layout could have now. null: not matched yet
+     *   usage     for the content tree
+     *   finished  when it was loaded
+     * }
+     */
     const layouts = new Map();
+    const STORE = 'sctDatasources';
+
+    let autoLoad = false;
+
+    function storeLayouts() {
+        const kept = [...layouts]
+            .filter(([, layout]) => layout.lists || layout.status === 'ready')
+            .map(([key, { lists, entries, usage, finished }]) => [key, {
+                status: 'ready',
+                lists,
+                entries: lists ? null : entries,
+                usage,
+                finished
+            }]);
+
+        try {
+            sessionStorage.setItem(STORE, JSON.stringify(kept));
+        } catch (_) {
+            // Full or blocked: the names just load again after a refresh
+        }
+    }
+
+    function restoreLayouts() {
+        try {
+            JSON.parse(sessionStorage.getItem(STORE) || '[]')
+                .forEach(([key, layout]) => layouts.set(key, layout));
+        } catch (_) {}
+    }
 
     let session = null;
 
@@ -102,7 +143,13 @@
             return null;
         }
 
-        const bare = id.replace(/[{}]/g, '').toUpperCase();
+        return getPage(id, params.get('la'));
+    }
+
+    function getPage(id, language) {
+        const top = window.top.document;
+        const bare = id.replace(/[^0-9a-f]/gi, '').toUpperCase()
+            .replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
 
         /*
          * The site is the tree item directly above "Home".
@@ -131,7 +178,7 @@
             }
         }
 
-        const la = params.get('la') || '';
+        const la = language || '';
         const lang = /^[a-z]{2,3}(-[a-z0-9]+)*$/i.test(la)
             ? la
             : DEFAULT_LANG;
@@ -142,7 +189,7 @@
             id: `{${bare}}`,
             site,
             lang,
-            key: [bare, site, lang].join('|')
+            key: [bare, site, lang.toLowerCase()].join('|')
         };
     }
 
@@ -218,22 +265,19 @@
     }
 
     function loadLayout(page) {
-        const previous = layouts.get(page.key);
+        const layout = layouts.get(page.key) ||
+            { lists: null, usage: null, finished: 0 };
 
-        if (previous?.status === 'loading') {
-            return;
+        if (layout.status === 'loading') {
+            return layout.promise;
         }
 
-        // Saved names stay visible while they are refreshed.
-        const layout = {
+        // Known names stay visible while they are refreshed.
+        layouts.set(page.key, Object.assign(layout, {
             status: 'loading',
-            entries: previous?.entries || null,
             step: 'Asking Sitecore to build the Preview page…',
-            started: Date.now(),
-            finished: 0
-        };
-
-        layouts.set(page.key, layout);
+            started: Date.now()
+        }));
 
         const query = new URLSearchParams({
             sc_itemid: page.id,
@@ -242,7 +286,8 @@
             sc_site: page.site
         });
 
-        (async () => {
+        // Never fails: look at the status afterwards
+        layout.promise = (async () => {
             try {
                 const response = await fetch(
                     '/?' + query,
@@ -267,9 +312,17 @@
                 await wait(300);
 
                 layout.entries = parseLayout(html);
+                layout.lists = null;
                 layout.status = 'ready';
+                layout.finished = Date.now();
+
+                // Until the Device Editor shows if any are disabled
+                layout.usage = {
+                    dataSources: layout.entries.map(entry => entry.dataSource),
+                    isComplete: false
+                };
+                storeLayouts();
             } catch (error) {
-                layout.entries = null;
                 layout.status = 'failed';
                 SitecoreToolkit.log(
                     'warn',
@@ -278,10 +331,33 @@
                     error
                 );
             }
-
-            layout.finished = Date.now();
         })();
+
+        return layout.promise;
     }
+
+    // For author/unlinked-panel.js. Returns when they were loaded.
+    SitecoreToolkit.loadDatasources = async (id, again) => {
+        const page = getPage(
+            id, document.getElementById('scLanguage')?.value
+        );
+
+        const known = layouts.get(page.key);
+
+        if (again || known?.status !== 'ready' || !known.usage) {
+            await loadLayout(page);
+        }
+
+        const layout = layouts.get(page.key);
+
+        if (layout?.status !== 'ready') {
+            throw new Error('Preview could not be loaded. Try again.');
+        }
+
+        markTree();
+
+        return layout.finished;
+    };
 
     async function readWithProgress(response, onProgress) {
         if (!response.body) {
@@ -315,14 +391,26 @@
      */
     const STATUS_ID = 'scTmStatus';
     const DONE_MS = 4000;
+    const REFRESH = 'Refresh datasources';
+
+    // Progress of "Remove Disabled": { type, text, until }
+    let notice = null;
 
     function getStatus() {
+        if (notice && Date.now() < notice.until) {
+            return notice;
+        }
+
         const layout = layouts.get(session?.page?.key);
 
         if (!layout) {
-            return session && !session.page
-                ? { type: 'error', text: "Couldn't tell which page this is" }
-                : null;
+            if (!session || session.broken) {
+                return null;
+            }
+
+            return session.page
+                ? { type: 'start', text: '', action: 'Get datasources' }
+                : { type: 'error', text: "Couldn't tell which page this is" };
         }
 
         if (layout.status === 'loading') {
@@ -332,7 +420,7 @@
                 detail:
                     Math.floor((Date.now() - layout.started) / 1000) +
                     's • ' +
-                    (layout.entries
+                    (layout.lists
                         ? 'refreshing names, showing the last ones for now'
                         : 'usually 10–20s, you can keep working')
             };
@@ -341,8 +429,10 @@
         if (layout.status === 'failed') {
             return {
                 type: 'error',
-                text: "Couldn't load datasource names",
-                retry: true
+                text: layout.lists
+                    ? "Couldn't refresh the datasources"
+                    : "Couldn't load datasource names",
+                action: 'Retry'
             };
         }
 
@@ -351,7 +441,17 @@
                 type: 'info',
                 text: session.startedLate
                     ? 'Datasource names appear next time you open this'
-                    : 'Unsaved changes: datasource names return after you save'
+                    : 'Unsaved changes: save, then refresh the datasources'
+            };
+        }
+
+        if (session.outdated || session.slots?.some(slot => slot.unsure)) {
+            return {
+                type: 'info',
+                text: session.outdated
+                    ? 'The components changed since the names were loaded'
+                    : 'Some datasources may have changed',
+                action: REFRESH
             };
         }
 
@@ -368,7 +468,13 @@
             };
         }
 
-        return null;
+        return {
+            type: 'idle',
+            text: '',
+            detail: 'Names loaded ' + new Date(layout.finished)
+                .toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+            action: REFRESH
+        };
     }
 
     function updateStatus(d) {
@@ -390,9 +496,9 @@
                 '<span class="scTmStep" role="status"></span>' +
                 '<span class="scTmDetail"></span>' +
                 '</span>' +
-                '<a href="#" class="scTmRetry">Retry</a>';
+                '<a href="#" class="scTmAction"></a>';
 
-            box.querySelector('.scTmRetry').addEventListener(
+            box.querySelector('.scTmAction').addEventListener(
                 'click',
                 event => {
                     event.preventDefault();
@@ -430,7 +536,8 @@
         set('.scTmStep', status.text);
         set('.scTmDetail', status.detail || '');
         set('.scTmIcon', { done: '✓', error: '!', info: 'i' }[status.type] || '');
-        box.querySelector('.scTmRetry').hidden = !status.retry;
+        set('.scTmAction', status.action || '');
+        box.querySelector('.scTmAction').hidden = !status.action;
     }
 
     function getItemName(dataSource) {
@@ -458,7 +565,100 @@
      *
      * If the slots and the real list ever disagree, all names
      * are dropped: a generic name is better than a wrong one.
+     *
+     * The toolkit can't tell whether changes were saved or
+     * canceled. So it keeps both lists, and next time uses the
+     * one that has the same components in the same order.
      */
+    const copyList = slots => slots.map(slot => ({ ...slot }));
+
+    // Rows whose lists disagree about the datasource lose their name
+    function pickSlots(lists, current) {
+        const [first, ...others] = lists.filter(list =>
+            list.length === current.length &&
+            list.every((slot, i) =>
+                slot.name === current[i].name &&
+                slot.raw === current[i].raw
+            )
+        );
+
+        return first?.map((slot, i) => {
+            const rest = others.map(list => list[i])
+                .filter(other => other !== slot);
+
+            if (!rest.length) {
+                return slot;
+            }
+
+            const agrees = rest.every(other =>
+                slot.entry
+                    ? slot.entry.dataSource === other.entry?.dataSource
+                    : slot.disabled
+            );
+
+            return {
+                ...slot,
+                entry: agrees ? slot.entry : null,
+                unsure: !agrees || [slot, ...rest].some(x => x.unsure)
+            };
+        });
+    }
+
+    function startSlots(current, layout) {
+        // Reopened from the same Layout Details window
+        if (session.saved && session.touched) {
+            session.slots = pickSlots(
+                [...session.history, session.saved], current
+            ) || null;
+            session.broken = !session.slots;
+            return;
+        }
+
+        const known = layout?.lists && pickSlots(layout.lists, current);
+
+        session.outdated = Boolean(layout?.lists && !known);
+        session.slots = known
+            ? known.map(slot => ({ ...slot, edited: false }))
+            : current;
+        session.saved = [...session.slots];
+    }
+
+    // All dialogs closed: remember what the layout could be now
+    function endSession() {
+        const key = session.page?.key;
+        const layout = layouts.get(key);
+
+        if (!layout) {
+            return;
+        }
+
+        if (session.touched && (!layout.lists || layout.status === 'loading')) {
+            // Preview may show the page from before or after the change
+            layouts.delete(key);
+        } else if (session.touched && (
+            session.broken || session.outdated || !session.saved
+        )) {
+            layout.lists = [];
+            layout.usage = null;
+        } else if (session.touched) {
+            const changed = [...session.history, session.slots]
+                .filter(Boolean)
+                .map(list => list.map(slot => ({
+                    ...slot,
+                    unsure: slot.unsure || slot.edited
+                })));
+
+            layout.lists = [copyList(session.saved), ...changed];
+
+            if (layout.usage && changed.flat().some(slot => slot.unsure)) {
+                layout.usage.isComplete = false;
+            }
+        } else if (layout.lists && session.saved && !session.outdated) {
+            layout.lists = [copyList(session.saved)];
+        }
+
+        storeLayouts();
+    }
     const SETTLE_MS = 3000;
 
     function assignEntries(slots, entries) {
@@ -466,6 +666,7 @@
 
         slots.forEach(slot => {
             slot.entry = null;
+            slot.unsure = false;
 
             const place = getReadablePlaceholder(slot.raw);
 
@@ -506,22 +707,40 @@
             return [];
         }
 
-        if (!session.slots) {
-            session.original = rows.map((row, index) => ({
-                name: names[index],
-                raw: getRawPlaceholder(row),
-                entry: null,
-                edited: false
-            }));
+        const layout = layouts.get(session.page?.key);
 
-            session.slots = [...session.original];
+        if (!session.slots) {
+            startSlots(rows.map((row, index) => {
+                const raw = getRawPlaceholder(row);
+
+                return {
+                    name: names[index],
+                    raw,
+                    disabled: Boolean(getReadablePlaceholder(raw).disabled),
+                    entry: null,
+                    edited: false,
+                    unsure: false
+                };
+            }), layout);
+
+            if (session.broken) {
+                return [];
+            }
         }
 
-        const entries = layouts.get(session.page?.key)?.entries;
+        // Just loaded: match it to the rows as they were saved
+        if (layout?.status === 'ready' && !layout.lists) {
+            assignEntries(session.saved, layout.entries);
+            session.outdated = false;
+            layout.lists = [copyList(session.saved)];
 
-        if (entries && session.entries !== entries) {
-            session.entries = entries;
-            assignEntries(session.original, entries);
+            // Preview leaves out disabled components, so what
+            // those use is unknown.
+            layout.usage = {
+                dataSources: layout.entries.map(entry => entry.dataSource),
+                isComplete: session.saved.every(slot => slot.entry)
+            };
+            storeLayouts();
         }
 
         const inSync =
@@ -547,7 +766,7 @@
                 'info',
                 'enhanceDeviceEditor',
                 'List changed; datasource names ' +
-                'will return after saving.'
+                'will return after a refresh.'
             );
         }
 
@@ -569,7 +788,7 @@
             // Top/Bottom work by clicking Move Up/Move Down.
             if (
                 !button || !session ||
-                button.id === TOP_ID || button.id === BOTTOM_ID
+                [TOP_ID, BOTTOM_ID, REMOVE_DISABLED_ID].includes(button.id)
             ) {
                 return;
             }
@@ -634,12 +853,8 @@
             if ((session || startedLate) && !hasOpenDialog()) {
                 startedLate = false;
 
-                /*
-                 * All dialogs closed. If anything was changed,
-                 * forget the names so they're read fresh.
-                 */
-                if (session?.touched && session.page) {
-                    layouts.delete(session.page.key);
+                if (session) {
+                    endSession();
                 }
 
                 session = null;
@@ -652,27 +867,37 @@
             session = {
                 page: getPageContext(win),
                 touched: startedLate,
-                startedLate
+                startedLate,
+                broken: startedLate,
+                outdated: false,
+                saved: null,
+                history: []
             };
 
-            if (session.page) {
+            const known = session.page && layouts.get(session.page.key);
+
+            // At most the first time. After that, only when asked.
+            if (
+                autoLoad && session.page &&
+                (!known || (known.status === 'failed' && !known.lists))
+            ) {
                 loadLayout(session.page);
             }
         }
 
         if (session.doc !== win.document) {
-            /*
-             * Device Editor (re)opened. After unsaved changes
-             * its order may no longer match Preview.
-             */
+            // Device Editor (re)opened
+            notice = null;
+
+            if (session.slots) {
+                session.history.push(session.slots);
+            }
+
             Object.assign(session, {
                 doc: win.document,
                 slots: null,
-                original: null,
-                entries: null,
                 expected: null,
-                outOfSyncSince: 0,
-                broken: session.touched
+                outOfSyncSince: 0
             });
         }
 
@@ -792,7 +1017,26 @@
                 color: #707070;
             }
 
-            #scTmStatus .scTmRetry {
+            #scTmStatus[data-type="start"] .scTmAction {
+                padding: 7px 14px;
+                border: 1px solid #2694c0;
+                border-radius: 4px;
+                font-weight: 600;
+                text-decoration: none;
+                background: #fff;
+            }
+
+            #scTmStatus[data-type="start"] .scTmAction:hover {
+                color: #fff;
+                background: #2694c0;
+            }
+
+            #scTmStatus[data-type="start"] .scTmIcon,
+            #scTmStatus[data-type="idle"] .scTmIcon {
+                display: none;
+            }
+
+            #scTmStatus .scTmAction {
                 color: #2694c0;
                 text-decoration: underline;
             }
@@ -1115,14 +1359,14 @@
             if (itemName) {
                 notes.push(originalName);
 
-                if (slots[index].edited) {
+                if (slots[index].edited || slots[index].unsure) {
                     notes.push('last saved name');
                 }
-            } else if (isEmpty && slots[index].edited) {
+            } else if (isEmpty && (slots[index].edited || slots[index].unsure)) {
                 notes.push('empty when last saved');
             } else if (
                 layout?.status === 'loading' &&
-                !layout.entries &&
+                !layout.lists &&
                 !session.broken
             ) {
                 notes.push('loading name…');
@@ -1421,12 +1665,204 @@
         }
     }
 
+    /*
+     * REMOVE DISABLED
+     *
+     * Selects each disabled component and clicks Sitecore's own
+     * Remove button, checking the list after every step. Nothing
+     * is saved until you click OK in the Device Editor.
+     */
+    const STEP_MS = 15000;
+
+    const readRows = d => getRenderingRows(d).map(row => {
+        const raw = getRawPlaceholder(row);
+
+        return {
+            row,
+            text: getComponentName(row) + '|' + raw,
+            disabled: Boolean(getReadablePlaceholder(raw).disabled)
+        };
+    });
+
+    // "Remove" is also a button in the hidden Placeholder Settings tab
+    const findRemoveButton = d =>
+        [...d.querySelectorAll('button, input[type="button"]')].find(
+            button => button.getClientRects().length &&
+                /^remove$/i.test((button.textContent || button.value).trim())
+        );
+
+    async function until(check) {
+        const end = Date.now() + STEP_MS;
+
+        while (!check()) {
+            if (Date.now() > end) {
+                throw new Error('Sitecore took too long to answer');
+            }
+
+            // Slow answers aren't a sign of an unexpected change
+            if (session) {
+                session.outOfSyncSince = 0;
+            }
+
+            await wait(30);
+        }
+    }
+
+    async function removeLastDisabled(d) {
+        const before = readRows(d);
+        const index = before.map(item => item.disabled).lastIndexOf(true);
+        const { row } = before[index];
+
+        if (getSelectedRenderingIndex(d) !== index) {
+            (row.matches('[onclick]') ? row : row.querySelector('[onclick]') || row).click();
+            await until(() => getSelectedRenderingIndex(d) === index);
+        }
+
+        const selected = readRows(d);
+
+        if (selected.map(item => item.text).join() !== before.map(item => item.text).join()) {
+            throw new Error('The list changed');
+        }
+
+        const button = findRemoveButton(d);
+
+        if (!button || button.disabled) {
+            throw new Error('Remove is not available');
+        }
+
+        button.click();
+
+        const expected = before.filter((_, i) => i !== index)
+            .map(item => item.text).join();
+
+        await until(() => {
+            const now = readRows(d);
+
+            return now.length === before.length - 1 &&
+                now.map(item => item.text).join() === expected;
+        });
+    }
+
+    async function removeDisabled(d) {
+        const names = readRows(d).filter(item => item.disabled)
+            .map(item => item.text.split('|')[0]);
+        const total = names.length;
+
+        if (!total) {
+            return;
+        }
+
+        const summary = [...new Set(names)].map(name => {
+            const count = names.filter(other => other === name).length;
+
+            return '• ' + name + (count > 1 ? ` (${count})` : '');
+        });
+
+        if (!d.defaultView.confirm(
+            `Remove ${total} disabled component${total === 1 ? '' : 's'}?\n\n` +
+            summary.join('\n') +
+            '\n\nTheir content items are not deleted. Nothing is saved ' +
+            'until you click OK in this window. To undo, click Cancel.'
+        )) {
+            return;
+        }
+
+        // Clicks on other rows would change what gets removed
+        const shield = d.createElement('div');
+        shield.style.cssText = 'position:fixed;inset:0;z-index:9;cursor:wait';
+        d.body.appendChild(shield);
+
+        let done = 0;
+
+        try {
+            for (; done < total; done++) {
+                notice = {
+                    type: 'loading',
+                    text: `Removing ${done + 1} of ${total}…`,
+                    until: Infinity
+                };
+                updateStatus(d);
+                await removeLastDisabled(d);
+            }
+
+            notice = {
+                type: 'done',
+                text: `${total} removed. Click OK to keep the change`,
+                until: Date.now() + 8000
+            };
+        } catch (error) {
+            notice = {
+                type: 'error',
+                text: `Stopped after removing ${done} of ${total}`,
+                until: Date.now() + 8000
+            };
+            SitecoreToolkit.log(
+                'error',
+                'enhanceDeviceEditor',
+                `Remove Disabled stopped after ${done} of ${total}`,
+                error
+            );
+        } finally {
+            shield.remove();
+        }
+    }
+
+    function updateRemoveDisabled(d) {
+        const bottom = d.getElementById(BOTTOM_ID);
+        let button = d.getElementById(REMOVE_DISABLED_ID);
+
+        if (!button && bottom) {
+            button = makeButton(d, REMOVE_DISABLED_ID, 'Remove Disabled');
+            button.title = 'Removes every disabled component from the list';
+            button.addEventListener('click', async event => {
+                event.preventDefault();
+                event.stopPropagation();
+                button.disabled = true;
+
+                try {
+                    await removeDisabled(d);
+                } finally {
+                    button.disabled = false;
+                }
+            });
+            bottom.after(button);
+        }
+
+        const display = readRows(d).some(item => item.disabled) ? '' : 'none';
+
+        if (button && button.style.display !== display) {
+            button.style.display = display;
+        }
+    }
+
+    // "Not linked" pills in the content tree
+    function markTree() {
+        const pages = {};
+
+        // The same page in several languages counts as one
+        layouts.forEach(({ usage }, key) => {
+            if (!usage) {
+                return;
+            }
+
+            const [id] = key.split('|');
+            const page = pages[id] = pages[id] ||
+                { id, dataSources: [], isComplete: true };
+
+            page.dataSources.push(...usage.dataSources);
+            page.isComplete = page.isComplete && usage.isComplete;
+        });
+
+        SitecoreToolkit.markUnlinkedItems(Object.values(pages));
+    }
+
     function enhance() {
 
         const deviceEditor =
             findDeviceEditor();
 
         updateSession(deviceEditor);
+        markTree();
 
         if (!deviceEditor) {
             return;
@@ -1434,6 +1870,9 @@
 
         installButtons(
             deviceEditor
+        );
+        updateRemoveDisabled(
+            deviceEditor.document
         );
 
         enhanceRenderingList(
@@ -1453,7 +1892,7 @@
      * Put the dialog back the way Sitecore made it.
      */
     function restore(d) {
-        [TOP_ID, BOTTOM_ID, STATUS_ID, 'scDeviceEditorStyles'].forEach(
+        [TOP_ID, BOTTOM_ID, REMOVE_DISABLED_ID, STATUS_ID, 'scDeviceEditorStyles'].forEach(
             id => d.getElementById(id)?.remove()
         );
 
@@ -1492,6 +1931,12 @@
     let timer = null;
     let wasDisabled = false;
 
+    restoreLayouts();
+
+    SitecoreToolkit.watchFeature('autoLoadDatasources', value => {
+        autoLoad = value;
+    });
+
     SitecoreToolkit.watchFeature('enhanceDeviceEditor', enabled => {
         if (enabled && !timer) {
             startedLate = wasDisabled && hasOpenDialog();
@@ -1504,6 +1949,8 @@
             session = null;
             lastSelectedRow = null;
             layouts.clear();
+            storeLayouts();
+            markTree();
 
             const deviceEditor = findDeviceEditor();
 

@@ -74,7 +74,8 @@
         "features/author/syntax-highlighter.js",
         "features/author/message-bars.js",
         "features/author/extras.js",
-        "features/author/publish-notification.js"
+        "features/author/publish-notification.js",
+        "features/author/unlinked-panel.js"
       ],
       "all_frames": true,
       "run_at": "document_idle"
@@ -87,7 +88,11 @@
       "js": [
         "shared/features.js",
         "shared/log.js",
+        "features/unlinked-items.js",
         "features/device-editor.js"
+      ],
+      "css": [
+        "features/unlinked-items.css"
       ],
       "run_at": "document_idle"
     },

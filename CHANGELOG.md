@@ -5,6 +5,24 @@ release notes.
 
 ## [Unreleased]
 
+### Added
+- **Find unlinked items**: right-click a page or its Data folder in the content
+  tree. You can then choose items to delete. Sitecore confirms each one.
+- Once a page's datasources are loaded, items in its Data folder that no
+  component uses get a "Not linked" pill in the content tree. If the page has
+  disabled components, which could be using them, it says "Not linked?".
+- Enhanced Device Editor: **Remove Disabled** removes every disabled component
+  at once. Nothing is saved until you click OK.
+
+### Changed
+- Enhanced Device Editor: datasource names load when you click **Get datasources**,
+  and are kept until you click **Refresh datasources**. To load them the first
+  time you open each page, turn on **Get datasources automatically**.
+
+### Fixed
+- Language flags: flags now show in the language menu too. Sitecore's own
+  styles were hiding them.
+
 ## [1.6.0] - 2026-12-30
 
 ### Added
