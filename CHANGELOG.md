@@ -5,6 +5,8 @@ release notes.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-30
+
 ### Added
 - Choose which tabs are hidden: click **Choose tabs** in the popup or under the
   tabs in Sitecore. Add your own, switch any off, or turn off the stricter rule
