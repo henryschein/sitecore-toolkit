@@ -5,6 +5,8 @@ release notes.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-30
+
 ### Added
 - **Find unlinked items**: right-click a page or its Data folder in the content
   tree. You can then choose items to delete. Sitecore confirms each one.
