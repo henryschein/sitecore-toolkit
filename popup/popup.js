@@ -25,9 +25,11 @@ function buildFeature(feature, isOn, onChange) {
         el('span', 'feature-title', feature.title),
         el('span', 'feature-desc', feature.description));
     if (feature.setup) {
-        const setup = el('button', 'btn-text', feature.setup);
+        const setup = el('button', 'btn-text', feature.setup.text);
         setup.type = 'button';
-        setup.addEventListener('click', () => chrome.runtime.openOptionsPage());
+        setup.addEventListener('click', () => chrome.tabs.create({
+            url: chrome.runtime.getURL(`options/options.html#${feature.setup.section}`)
+        }));
         text.append(setup);
     }
     return el('label', 'feature', text, toggle);

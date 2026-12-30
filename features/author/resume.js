@@ -2,7 +2,7 @@
 // Reopens the last item, and puts each item in the browser history so Back,
 // Forward and reload work. The address ends in #{item id}_language_version.
 (() => {
-    const { editorFeature, isContentEditor, getItem, callPage, GUID } = SitecoreToolkit;
+    const { editorFeature, isContentEditor, getItem, callPage, el, GUID } = SitecoreToolkit;
     const params = new URLSearchParams(location.search.toLowerCase());
 
     // Sitecore was asked for a specific item, or this is a picker or the Media Library
@@ -33,12 +33,24 @@
         restoreUntil = Date.now() + RESTORE_MS;
     }
 
+    // Small "please wait" box. Doesn't block clicks.
+    const NOTICE = 'sctResuming';
+    const hideNotice = () => document.getElementById(NOTICE)?.remove();
+    function showNotice() {
+        hideNotice();
+        const notice = el('div', { id: NOTICE }, el('span'), 'Resuming where you left off…');
+        notice.setAttribute('role', 'status');
+        document.body.append(notice);
+        setTimeout(() => notice.remove(), RESTORE_MS); // the item may be gone
+    }
+
     async function start() {
         const { [STORE]: items = {} } = await chrome.storage.local.get(STORE);
         const target = fromHash() || items[location.origin];
         const current = getItem();
         if (target && !(current && sameItem(target, current))) {
             waitFor(target);
+            showNotice();
             // Let Sitecore finish starting up
             setTimeout(() => callPage('loadItem', target), 500);
         }
@@ -80,10 +92,12 @@
             // Don't save the item that is still open while another one is loading
             if (restoring && !sameItem(restoring, item) && Date.now() < restoreUntil) return;
             restoring = null;
+            hideNotice();
             save(item);
         },
         remove() {
             window.removeEventListener('popstate', onPopState);
+            hideNotice();
             started = false;
             saved = '';
         }

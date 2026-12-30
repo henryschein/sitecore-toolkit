@@ -5,6 +5,12 @@ release notes.
 
 ## [Unreleased]
 
+### Added
+- Choose which tabs are hidden: click **Choose tabs** in the popup or under the
+  tabs in Sitecore. Add your own, switch any off, or turn off the stricter rule
+  for SKU Listing items. The original list is still the default.
+- A small "Resuming where you left off" spinner while your last item reopens.
+
 ## [1.5.0] - 2026-12-29
 
 ### Added

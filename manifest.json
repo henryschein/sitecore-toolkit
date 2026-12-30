@@ -29,6 +29,7 @@
       "js": [
         "shared/features.js",
         "shared/log.js",
+        "shared/tabs.js",
         "features/hide-tabs.js"
       ],
       "all_frames": true,

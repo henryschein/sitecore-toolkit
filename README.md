@@ -11,7 +11,7 @@ Every feature has a checkbox in the toolkit popup, except the scroll fix.
 | Feature | What it does |
 | --- | --- |
 | Enhanced Device Editor | Adds **Top** and **Bottom** buttons, shows the name of each component's linked datasource, marks components that have none as **Empty**, simplifies placeholder names, marks disabled components, and keeps the selected component in view |
-| Hide extra tabs | Hides rarely used tabs, such as Appearance, Item Buckets and Workflow. A line under the tabs says how many are hidden and lets you show them. SKU Listing items show only the core tabs. Needs Tab sections |
+| Hide extra tabs | Hides rarely used tabs, such as Appearance, Item Buckets and Workflow. A line under the tabs says how many are hidden and lets you show them. SKU Listing items show only the core tabs. **Choose tabs** lets you edit the list. Needs Tab sections |
 | Scroll fix | Lets you scroll pages that get stuck with scrolling turned off. Always on |
 
 **General**
@@ -20,7 +20,7 @@ Every feature has a checkbox in the toolkit popup, except the scroll fix.
 | --- | --- |
 | Desktop notifications | Tells you when a publish finishes |
 | Syntax highlighter | Colors code in the rich text editor's HTML tab, the Edit HTML window and Scriban fields |
-| Reload from where you left off | Reopens your last item, and makes the browser's Back and Forward buttons work |
+| Reload from where you left off | Reopens your last item, with a small spinner while it loads, and makes the browser's Back and Forward buttons work |
 | Search box | Finds content or media from the top bar |
 
 **Content Editor**
@@ -38,6 +38,8 @@ Every feature has a checkbox in the toolkit popup, except the scroll fix.
 | Translate mode copy button | Copies text fields from one language to the other. Rich text fields are not copied |
 | Fancy message bars | Clearer icons on Sitecore warnings |
 | Other enhancements | Copy buttons in Quick Info, the item name in the browser tab, a link to open the item selected in a list, paths in tree search results, on/off switches, and the Folder tab instead of Search |
+
+To choose which tabs are hidden, click **Choose tabs** in the popup. You can add any tab by name, or switch off ones you want to see. A tab that is switched off always shows, including on SKU Listing items.
 
 To add or change websites for Live URL, click **Set up sites** in the popup. Your list is kept when the toolkit updates.
 
@@ -118,9 +120,10 @@ features/          One script per feature
 features/author/   Content Editor features, which share core.js
 shared/features.js List of features with a checkbox, and the settings helper
 shared/log.js      Records errors for the log file
+shared/tabs.js     Default list of hidden tabs
 shared/sites.js    Default sites for Live URL, and how addresses are built
 vendor/            CodeMirror, used by the syntax highlighter
-options/           Page for editing the Live URL sites
+options/           Settings page for hidden tabs and Live URL sites
 popup/             Toolbar popup, built from the feature list
 shared/ui.css      Look of the popup and options page, from the GEP Component Library
 scripts/           Check and release scripts (need Node.js)
@@ -150,9 +153,9 @@ This repository is public. Don't commit internal hostnames, credentials or conte
 
 For a Content Editor feature, use `SitecoreToolkit.editorFeature()` instead. It handles Sitecore redrawing the page. See the top of `features/author/core.js`.
 
-### Change which tabs are hidden
+### Change which tabs are hidden for everyone
 
-Edit `EXTRA_TABS` at the top of `features/hide-tabs.js`.
+Edit `DEFAULTS` in `shared/tabs.js`. People keep their own changes.
 
 ### Add a site to Live URL for everyone
 

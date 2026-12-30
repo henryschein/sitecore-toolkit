@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Sitecore Toolkit: Live URL sites</title>
+  <title>Sitecore Toolkit settings</title>
   <link rel="stylesheet" href="../shared/ui.css">
   <link rel="stylesheet" href="options.css">
 </head>
@@ -13,7 +13,40 @@
   </header>
 
   <main>
-    <h2 class="page-title">Live URL sites</h2>
+    <h2 id="tabs" class="page-title">Hidden tabs</h2>
+    <p class="intro">Choose which Content Editor tabs the toolkit hides. Changes are saved right away.</p>
+
+    <section class="card tabs-card">
+      <form id="tab-form" novalidate>
+        <label for="tab-name">Add a tab to hide</label>
+        <div class="add-tab">
+          <input id="tab-name" list="known-tabs" placeholder="Tab name, such as Content Cards" autocomplete="off" spellcheck="false">
+          <datalist id="known-tabs"></datalist>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+        <p class="hint">Tabs you have already seen in Sitecore are suggested. Capitals and spaces don't matter.</p>
+      </form>
+
+      <h3 class="group-title">Tabs <span id="tab-count" class="count"></span></h3>
+      <p class="hint">On hides the tab. Off always shows it.</p>
+      <div id="tab-list"></div>
+
+      <label class="sku-rule">
+        <span>
+          <b>Show only the core tabs on SKU Listing items</b>
+          <span class="hint">Keeps Quick Info, SKU Listing Details, Lifetime, Publishing, Security and Statistics. To keep
+            another tab, add it above and switch it off.</span>
+        </span>
+        <input id="sku-listing" type="checkbox" role="switch" class="switch" checked>
+      </label>
+
+      <div class="actions">
+        <button type="button" id="tab-reset" class="btn">Restore the original list</button>
+        <span id="tab-message" class="message" role="status"></span>
+      </div>
+    </section>
+
+    <h2 id="sites-title" class="page-title">Live URL sites</h2>
     <p class="intro">Tells the toolkit where each Sitecore site is published. Henry Schein sites are already filled in.</p>
 
     <form id="form" class="card" novalidate>
@@ -33,7 +66,7 @@
       <div class="actions">
         <button type="submit" class="btn btn-primary">Save</button>
         <button type="button" id="reset" class="btn">Restore the original list</button>
-        <span id="message" role="status"></span>
+        <span id="message" class="message" role="status"></span>
       </div>
     </form>
 
@@ -51,6 +84,14 @@
     </section>
   </main>
 
+  <template id="tab-row">
+    <div class="tab-row">
+      <span class="tab-title"></span>
+      <button type="button" class="btn-text remove">Remove</button>
+      <input type="checkbox" role="switch" class="switch">
+    </div>
+  </template>
+
   <template id="row">
     <tr>
       <td><input name="path" aria-label="Home item path in Sitecore" placeholder="/sitecore/content/…/home" spellcheck="false"></td>
@@ -63,6 +104,8 @@
   <script src="../shared/features.js"></script>
   <script src="../shared/log.js"></script>
   <script src="../shared/sites.js"></script>
+  <script src="../shared/tabs.js"></script>
   <script src="options.js"></script>
+  <script src="tabs.js"></script>
 </body>
 </html>

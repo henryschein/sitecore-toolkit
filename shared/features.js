@@ -8,13 +8,14 @@
     // key:     storage key. Never rename one: users would lose their setting.
     // group:   heading in the popup. Keep features of a group together.
     // needs:   key of another feature this one depends on (optional).
-    // setup:   text of a link to the options page (optional).
+    // setup:   link to a section of the options page (optional).
     // default: true unless stated.
     const FEATURES = [
         { group: 'Henry Schein', key: 'enhanceDeviceEditor', title: 'Enhanced Device Editor',
           description: 'Top/Bottom buttons, datasource names and clearer placeholders' },
         { group: 'Henry Schein', key: 'hideSkuListingTabs', title: 'Hide extra tabs',
-          description: 'Hides rarely used tabs, such as Appearance and Workflow', needs: 'tabSections' },
+          description: 'Hides rarely used tabs, such as Appearance and Workflow', needs: 'tabSections',
+          setup: { text: 'Choose tabs', section: 'tabs' } },
 
         { group: 'General', key: 'desktopNotifications', title: 'Desktop notifications',
           description: 'Tells you when a publish finishes' },
@@ -26,7 +27,8 @@
           description: 'Find content or media from the top bar' },
 
         { group: 'Content Editor', key: 'liveUrl', title: 'Live URL',
-          description: 'Link to the page on the public website', setup: 'Set up sites' },
+          description: 'Link to the page on the public website',
+          setup: { text: 'Set up sites', section: 'sites-title' } },
         { group: 'Content Editor', key: 'liveStatus', title: 'Live status',
           description: 'Checks whether the page is published', needs: 'liveUrl' },
         { group: 'Content Editor', key: 'groupedErrors', title: 'Grouped errors',

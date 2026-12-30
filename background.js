@@ -48,6 +48,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         addToLog(message.entry, sender.tab?.id);
         return;
     }
+    if (message.type === 'openSettings') {
+        chrome.tabs.create({ url: chrome.runtime.getURL(`options/options.html#${message.section}`) });
+        return;
+    }
     if (message.type === 'pageStatus') {
         checkPage(message.url).then(sendResponse);
         return true; // answers later
